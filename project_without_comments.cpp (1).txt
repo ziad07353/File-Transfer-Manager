@@ -1,0 +1,1487 @@
+#include <iostream>
+#include <string>
+using namespace std;
+
+int readInt(string message)
+{
+    int value;
+
+    while (true)
+    {
+        cout << message;
+        cin >> value;
+
+        if (!cin.fail())
+        {
+            string extra;
+            getline(cin, extra);
+
+            bool valid = true;
+
+            for (int i = 0; i < extra.length(); i++)
+            {
+                if (extra[i] != ' ' && extra[i] != '\t' && extra[i] != '\r')
+                {
+                    valid = false;
+                    break;
+                }
+            }
+
+            if (valid)
+                return value;
+
+            cout << "Invalid input. Please enter an integer.\n";
+        }
+        else
+        {
+            cout << "Invalid input. Please enter an integer.\n";
+            cin.clear();
+            cin.ignore(1000, '\n');
+        }
+    }
+}
+
+double readDouble(string message)
+{
+    double value;
+
+    while (true)
+    {
+        cout << message;
+
+        if (cin >> value)
+        {
+            string extra;
+            getline(cin, extra);
+
+            bool valid = true;
+
+            for (int i = 0; i < extra.length(); i++)
+            {
+                if (extra[i] != ' ' && extra[i] != '\t' && extra[i] != '\r')
+                {
+                    valid = false;
+                    break;
+                }
+            }
+
+            if (valid)
+                return value;
+
+            cout << "Invalid input. Please enter a number.\n";
+        }
+        else
+        {
+            cout << "Invalid input. Please enter a number.\n";
+
+            cin.clear();
+            cin.ignore(1000, '\n');
+        }
+    }
+}
+
+string readString(string message)
+{
+    string value;
+
+    cout << message;
+    getline(cin, value);
+
+    return value;
+}
+
+string readNonEmptyString(string message)
+{
+    string value = readString(message);
+
+    while (value.empty())
+    {
+        cout << "This field can't be empty.\n";
+        value = readString(message);
+    }
+
+    return value;
+}
+
+double readPositiveDouble(string message)
+{
+    double value = readDouble(message);
+
+    while (value <= 0)
+    {
+        cout << "Value must be greater than 0.\n";
+        value = readDouble(message);
+    }
+
+    return value;
+}
+
+
+
+struct File 
+{
+    int id;
+    string name;
+    string type;
+    double size;
+
+    string sourcePath;
+    string destinationPath;
+
+    string status;
+};
+
+struct FileNode 
+{
+    
+
+    File data;
+    FileNode* next;
+
+    FileNode(const File& file) 
+        
+    {
+        data = file;
+        next = nullptr;
+    }
+
+};
+
+
+class Filelinkedlist 
+{
+private:
+    FileNode* head; 
+
+
+public:
+
+    Filelinkedlist() 
+    {
+        head = nullptr;
+    }
+
+    ~Filelinkedlist()
+        
+    {
+
+        while (head != nullptr)
+        {
+            FileNode* temp = head;    
+            head = head->next;
+            delete temp;
+        }
+
+    }
+
+   
+
+    
+    int countFilesLL() const
+    {
+        int count = 0;
+        FileNode* current = head;
+        while (current != nullptr)
+        {
+            count++;
+            current = current->next;
+        }
+        return count;
+    }
+
+
+    
+    File* searchFileLL(int id)
+    {
+        FileNode* current = head; 
+
+        while (current != nullptr)
+        {
+            if (current->data.id == id)
+            {
+                return &(current->data);
+            }
+            current = current->next;
+        }
+        return nullptr;
+    }
+
+    void searchFilesByNameLL(const string& name) const;//BOUNS
+
+    
+    bool addFileLL(const File& file)
+    {
+        if (searchFileLL(file.id) != nullptr) 
+        {
+            cout << "exist file" << endl;
+            return false;
+        }
+
+        
+        FileNode* newNode = new FileNode(file);
+        
+
+        if (head == nullptr)
+        {
+            head = newNode;
+        }
+        else
+        {
+            FileNode* current = head;
+            while (current->next != nullptr)
+            {
+                current = current->next;
+            }
+            current->next = newNode;
+        }
+        return true;
+    }
+
+
+    bool deleteFileLL(int id)
+    {
+        if (head == nullptr)
+        {
+            cout << "list is empty" << endl;
+            return false;
+        }
+
+        if (head->data.id == id)
+        {
+            FileNode* temp = head;
+            head = head->next;
+            delete temp;
+            return true;
+        }
+        
+        FileNode* current = head;
+        FileNode* previous = nullptr;
+        while (current != nullptr && current->data.id != id)
+        {
+            previous = current; 
+            current = current->next;
+        }
+
+        if (current == nullptr)
+        {
+            cout << "ID does'nt exist" << endl;
+            return false;
+        }
+        else
+        {
+            previous->next = current->next;
+        }
+        delete current;
+        return true;
+    }
+
+    
+    bool updateFileLL(int id)
+    {
+        File* file = searchFileLL(id);
+        if (file == nullptr)
+        {
+            cout << "file does'nt exist" << endl;
+            return false;
+        }
+
+
+        int choice;
+        do
+        {
+            cout << "Which information do you want to update?" << endl;
+            cout << "1. Name\t";
+            cout << "2. Type\t";
+            cout << "3. Size\t";
+            cout << "4. Source path\t";
+            cout << "5. Destination path\t";
+            cout << "0. Finish updating" << endl;
+            choice = readInt("Enter your choice: ");
+
+            switch (choice) 
+            {
+            case 1:
+                file->name = readNonEmptyString("New name: ");
+                break;
+
+            case 2:
+                file->type = readNonEmptyString("New type: ");
+                break;
+
+            case 3:
+                file->size = readPositiveDouble("New size: ");
+                break;
+
+            case 4:
+                file->sourcePath = readNonEmptyString("New source path: ");
+                break;
+
+            case 5:
+                file->destinationPath = readNonEmptyString("New destination path: ");
+                break;
+
+            case 0:
+                cout << "Finished updating.\n";
+                break;
+
+            default:
+                cout << "Invalid choice. Try again.\n";
+            }
+
+        } while (choice != 0);
+
+        return true;
+    }
+
+
+    
+    void displayFilesLL() const 
+    {
+        if (head == nullptr)
+        {
+            cout << "no files found" << endl;
+            return;
+        }
+        const FileNode* current = head;
+        while (current != nullptr)
+        {
+            const File& file = current->data;
+            cout << "ID: " << file.id << endl;
+            cout << "Name: " << file.name << endl;
+            cout << "Type: " << file.type << endl;
+            cout << "Size: " << file.size << endl;
+            cout << "Source: " << file.sourcePath << endl;
+            cout << "Destination: " << file.destinationPath << endl;
+            cout << "Status: " << file.status << endl;
+            cout << "---------------------" << endl;
+            current = current->next;
+        }
+
+    }
+
+    void displayCancelledFilesLL() const;//BOUNS
+
+    void displayStatusStatisticsLL() const;//BOUNS
+
+    
+    void sortFilesLL()
+    {
+        if (head == nullptr || head->next == nullptr)
+        {
+            return;
+        }
+
+        FileNode* sorted = nullptr;
+
+        while (head != nullptr)
+        {
+            FileNode* current = head;
+            head = head->next;
+
+            if (sorted == nullptr || current->data.id < sorted->data.id)
+            {
+                current->next = sorted;
+                sorted = current;
+            }
+            else
+            {
+                FileNode* position = sorted;
+
+                while (position->next != nullptr && position->next->data.id <= current->data.id)
+                {
+                    position = position->next;
+                }
+
+                current->next = position->next;
+                position->next = current;
+            }
+        }
+
+        head = sorted;
+    }
+    void displaySortLL()
+    {
+        sortFilesLL();
+        displayFilesLL();
+    }
+
+    void sortFilesByNameLL();//BOUNS
+};
+
+void Filelinkedlist::searchFilesByNameLL(const string& name) const//BOUNS
+{
+    FileNode* current = head;
+    bool found = false;
+
+    while (current != nullptr)
+    {
+        if (current->data.name == name)
+        {
+            cout << "\nFile Found:\n";
+            cout << "ID: " << current->data.id << endl;
+            cout << "Name: " << current->data.name << endl;
+            cout << "Type: " << current->data.type << endl;
+            cout << "Size: " << current->data.size << endl;
+            cout << "Source Path: " << current->data.sourcePath << endl;
+            cout << "Destination Path: " << current->data.destinationPath << endl;
+            cout << "Status: " << current->data.status << endl;
+
+            found = true;
+        }
+
+        current = current->next;
+    }
+
+    if (!found)
+    {
+        cout << "No file found with this name.\n";
+    }
+}
+
+void Filelinkedlist::displayCancelledFilesLL() const//BOUNS
+{
+    FileNode* current = head;
+    bool found = false;
+
+    while (current != nullptr)
+    {
+        if (current->data.status == "Cancelled")
+        {
+            cout << "\nID: " << current->data.id << endl;
+            cout << "Name: " << current->data.name << endl;
+            cout << "Type: " << current->data.type << endl;
+            cout << "Size: " << current->data.size << endl;
+            cout << "Status: " << current->data.status << endl;
+
+            found = true;
+        }
+
+        current = current->next;
+    }
+
+    if (!found)
+    {
+        cout << "No cancelled files found.\n";
+    }
+}
+
+void Filelinkedlist::displayStatusStatisticsLL() const//BOUNS
+{
+    FileNode* current = head;
+
+    int waiting = 0;
+    int completed = 0;
+    int cancelled = 0;
+
+    while (current != nullptr)
+    {
+        if (current->data.status == "Waiting")
+        {
+            waiting++;
+        }
+        else if (current->data.status == "Completed")
+        {
+            completed++;
+        }
+        else if (current->data.status == "Cancelled")
+        {
+            cancelled++;
+        }
+
+        current = current->next;
+    }
+
+    cout << "\n===== File Statistics =====\n";
+    cout << "Waiting Files: " << waiting << endl;
+    cout << "Completed Files: " << completed << endl;
+    cout << "Cancelled Files: " << cancelled << endl;
+    cout << "Total Files: " << waiting + completed + cancelled << endl;
+}
+
+void Filelinkedlist::sortFilesByNameLL()//BOUNS
+{
+    if (head == nullptr || head->next == nullptr)
+        return;
+
+    FileNode* lastSorted = nullptr;
+    bool swapped;
+
+    do
+    {
+        swapped = false;
+
+        FileNode* previous = nullptr;
+        FileNode* current = head;
+
+        while (current->next != lastSorted)
+        {
+            FileNode* next = current->next;
+
+            if (current->data.name > next->data.name)
+            {
+                current->next = next->next;
+                next->next = current;
+
+                if (previous == nullptr)
+                    head = next;
+                else
+                    previous->next = next;
+
+                previous = next;
+                swapped = true;
+            }
+            else
+            {
+                previous = current;
+                current = current->next;
+            }
+        }
+
+        lastSorted = current;
+
+    } while (swapped);
+}
+
+
+
+
+struct BSTNode
+{
+    int key;     
+    File* filePtr;  
+    BSTNode* left;  
+    BSTNode* right; 
+
+    BSTNode(int id, File* ptr)
+    {
+        key = id;
+        filePtr = ptr;
+        left = nullptr;
+        right = nullptr;
+    }
+};
+
+class FileBST
+{
+private:
+    BSTNode* root; 
+
+
+    BSTNode* insertNodeBST(BSTNode* node, int id, File* ptr, bool& inserted)
+    {
+        if (node == nullptr)
+        {
+            inserted = true;
+            return new BSTNode(id, ptr);
+        }
+
+        if (id < node->key)
+        {
+            node->left = insertNodeBST(node->left, id, ptr, inserted);
+        }
+        else if (id > node->key)
+        {
+            node->right = insertNodeBST(node->right, id, ptr, inserted);
+        }
+        else
+        {
+            inserted = false; 
+        }
+
+        return node;
+    }
+
+    
+    BSTNode* searchNodeBST(BSTNode* node, int id) const
+    {
+        if (node == nullptr || node->key == id)
+        {
+            return node;
+        }
+
+        if (id < node->key)
+        {
+            return searchNodeBST(node->left, id);
+        }
+        return searchNodeBST(node->right, id);
+    }
+
+    
+    BSTNode* findMinNodeBST(BSTNode* node) const
+    {
+        BSTNode* current = node;
+        while (current != nullptr && current->left != nullptr)
+        {
+            current = current->left;
+        }
+        return current;
+    }
+
+    
+    BSTNode* deleteNodeBST(BSTNode* node, int id, bool& deleted)
+    {
+        if (node == nullptr)
+        {
+            deleted = false;
+            return nullptr;
+        }
+
+        if (id < node->key)
+        {
+            node->left = deleteNodeBST(node->left, id, deleted);
+        }
+        else if (id > node->key)
+        {
+            node->right = deleteNodeBST(node->right, id, deleted);
+        }
+        else
+        {
+            deleted = true;
+
+            if (node->left == nullptr)
+            {
+                BSTNode* temp = node->right;
+                delete node;
+                return temp;
+            }
+            else if (node->right == nullptr)
+            {
+                BSTNode* temp = node->left;
+                delete node;
+                return temp;
+            }
+
+            BSTNode* successor = findMinNodeBST(node->right);
+            node->key = successor->key;
+            node->filePtr = successor->filePtr;
+            node->right = deleteNodeBST(node->right, successor->key, deleted);
+        }
+
+        return node;
+    }
+
+    
+    void printFileSummaryBST(const BSTNode* node) const
+    {
+        cout << "ID: " << node->key<<endl;
+        if (node->filePtr != nullptr)
+        {
+            cout << " Name: " << node->filePtr->name << endl;
+             cout   << " Status: " << node->filePtr->status;
+        } 
+        cout << endl;
+    }
+
+    
+    void inorderBST(BSTNode* node) const
+    {
+        if (node == nullptr)
+        {
+            return;
+        }
+        inorderBST(node->left);
+        printFileSummaryBST(node);
+        inorderBST(node->right);
+    }
+
+    
+    void preorderBST(BSTNode* node) const
+    {
+        if (node == nullptr)
+        {
+            return;
+        }
+        printFileSummaryBST(node);
+        preorderBST(node->left);
+        preorderBST(node->right);
+    }
+
+    
+    void destroyTree(BSTNode* node)
+    {
+        if (node == nullptr)
+        {
+            return;
+        }
+        destroyTree(node->left);
+        destroyTree(node->right);
+        delete node;
+    }
+
+public:
+    FileBST()
+    {
+        root = nullptr;
+    }
+
+    ~FileBST()
+    {
+        destroyTree(root);
+        root = nullptr;
+    }
+
+    
+    bool isEmptyBST() const
+    {
+        return root == nullptr;
+    }
+
+    
+    bool insertBST(int id, File* filePtr)
+    {
+        if (id <= 0 || filePtr == nullptr || filePtr->id != id)
+        {
+            cout << "Invalid file data." << endl;
+            return false;
+        }
+
+        bool inserted = false;
+        root = insertNodeBST(root, id, filePtr, inserted);
+
+        if (!inserted)
+        {
+            cout << "Duplicate ID (" << id << ") is not allowed in BST." << endl;
+            return false;
+        }
+
+        return true;
+    }
+
+    
+    File* searchBST(int id) const
+    {
+        if (root == nullptr)
+        {
+            cout << "BST is empty. No records to search." << endl;
+            return nullptr;
+        }
+
+        BSTNode* found = searchNodeBST(root, id);
+        if (found == nullptr)
+        {
+            cout << "File with ID " << id << " not found in BST." << endl;
+            return nullptr;
+        }
+
+        return found->filePtr;
+    }
+
+    
+    bool removeBST(int id)
+    {
+        if (root == nullptr)
+        {
+            cout << "BST is empty. Nothing to delete." << endl;
+            return false;
+        }
+
+        bool deleted = false;
+        root = deleteNodeBST(root, id, deleted);
+
+        if (!deleted)
+        {
+            cout << "File with ID " << id << " not found in BST." << endl;
+            return false;
+        }
+
+        return true;
+    }
+
+    
+    void displayInorder() const
+    {
+        if (root == nullptr)
+        {
+            cout << "BST is empty." << endl;
+            return;
+        }
+        cout << "--- BST Inorder Traversal (Sorted by ID) ---" << endl;
+        inorderBST(root);
+    }
+
+    
+    void displayPreorder() const
+    {
+        if (root == nullptr)
+        {
+            cout << "BST is empty." << endl;
+            return;
+        }
+        cout << "--- BST Preorder Traversal ---" << endl;
+        preorderBST(root);
+    }
+};
+
+
+
+struct QueueNode
+{
+    int fileid; 
+    QueueNode* next; 
+
+    QueueNode(int id)  
+    {
+        fileid = id; 
+        next = nullptr; 
+    }
+};
+class UploadQueue
+{
+private: 
+    QueueNode* front; 
+    QueueNode* rear; 
+    int count; 
+
+public:
+    UploadQueue() 
+    {
+        front = nullptr; 
+        rear = nullptr;  
+        count = 0;
+    }
+
+    bool isEmptyQueue() const 
+    {
+        return front == nullptr; 
+    }
+
+    int sizeQueue() const
+    {
+        return count;
+    }
+
+    void enqueue(int id) 
+    {
+        QueueNode* newNode = new QueueNode(id); 
+
+        if (rear == nullptr) 
+        {
+            front = newNode; 
+            rear = newNode;  
+        }
+        else
+        {
+            rear->next = newNode; 
+            rear = newNode;  
+        }
+
+        count++; 
+    }
+
+
+    int dequeue()
+    {
+        if (isEmptyQueue())
+        { 
+            cout << "no file found" << endl;
+            return -1;
+        }
+
+        QueueNode* temp = front; 
+        int id = temp->fileid;  
+
+        front = front->next; 
+
+        if (front == nullptr)
+        {  
+            rear = nullptr;
+        }
+
+        delete temp; 
+        count--; 
+        return id; 
+    }
+
+    ~UploadQueue()  
+    {
+        while (!isEmptyQueue())  
+            dequeue();  
+    }
+
+    int getFront() const
+    {
+        if (isEmptyQueue())
+        {
+            return -1; 
+        }
+           
+        return front->fileid; 
+    };
+
+
+    void displayQueue() const  
+    {
+        if (isEmptyQueue())
+        {
+            cout << " Queue is empty." << endl;
+            return;
+        }
+
+        QueueNode* current = front; 
+
+        while (current != nullptr) 
+        {
+            cout << "[" << current->fileid << "] -> "; 
+            current = current->next; 
+        }
+        cout <<"null"<< endl;
+    }
+
+    bool containsQueue(int id) const
+    {
+        QueueNode* current = front;
+
+        while (current != nullptr)
+        {
+            if (current->fileid == id)
+                return true;
+
+            current = current->next;
+        }
+
+        return false;
+    }
+
+    bool removeIdQueue(int id) 
+    {
+        QueueNode* prev = nullptr;
+        QueueNode* current = front; 
+
+        while (current != nullptr && current->fileid != id) 
+        {
+            prev = current; 
+            current = current->next;  
+        }
+
+        if (current == nullptr)
+        {
+            cout << "This file doesn't exist" << endl;
+            return false;
+        }
+
+        if (prev == nullptr)
+        {
+            front = current->next;
+        }
+        else
+            prev->next = current->next;  
+
+        if (current == rear)
+        {
+            rear = prev; 
+        }
+
+        delete current; 
+        count--; 
+        return true; 
+    }
+
+};
+
+
+
+
+struct StackNode
+{
+    int fileId;
+    string fileName;  
+    StackNode* next;  
+
+    StackNode(int id, const string& name)  
+    {
+        fileId = id; 
+        fileName = name; 
+        next = nullptr; 
+    }
+};
+class TransferStack
+{
+private:
+    StackNode* top;  
+    int count; 
+
+public:
+    TransferStack()  
+    {
+        top = nullptr; 
+        count = 0;  
+    }
+
+    bool isEmptyStack() const  
+    {
+        return top == nullptr;
+    }
+
+    int sizeStack() const  
+    {
+        return count;
+    }
+
+    void push(int id, const string& name) 
+    {
+        StackNode* newNode = new StackNode(id, name); 
+
+        newNode->next = top; 
+        top = newNode;  
+
+        count++; 
+    }
+
+    bool pop()  
+    {
+        if (isEmptyStack())
+        {
+            cout << "no files found" << endl;
+            return false; 
+        }
+            
+
+        StackNode* temp = top;  
+
+        top = top->next; 
+
+        delete temp;  
+        count--;
+        return true;
+    }
+
+    ~TransferStack()
+    {
+        while (!isEmptyStack()) 
+            pop();
+    }
+
+
+    void peek() const 
+    {
+        if (isEmptyStack()) 
+        {
+            cout << "No completed transfers yet." << endl;
+            return;
+        }
+
+        cout << "Last completed: ID " << top->fileId
+            << " (" << top->fileName << ")" << endl;  
+    }
+
+    void displayStack() const  
+    {
+        if (isEmptyStack())
+        {
+            cout << "No completed transfers yet." << endl;
+            return;
+        }
+
+        cout << "TOP (most recent first):" << endl; 
+
+        StackNode* current = top; 
+
+        while (current != nullptr) 
+        {
+            cout << "  | ID " << current->fileId
+                << " - " << current->fileName << endl; 
+            current = current->next; 
+        }
+
+        cout << "BOTTOM" << endl; 
+    }
+
+};
+
+
+
+
+class FileTransferManager
+{
+private:
+
+    Filelinkedlist files;
+    FileBST fileIndex;
+    UploadQueue waitingQueue;
+    TransferStack completedStack;
+
+public:
+
+    
+    void addNewFile()
+    {
+        File file;
+
+        file.id = readInt("Enter File ID: ");
+
+        while (file.id <= 0 || files.searchFileLL(file.id) != nullptr)
+        {
+            if (file.id <= 0)
+                cout << "ID must be positive.\n";
+            else
+                cout << "This ID already exists.\n";
+
+            file.id = readInt("Enter File ID: ");
+        }
+
+        file.name = readNonEmptyString("Enter File Name: ");
+        file.type = readNonEmptyString("Enter File Type: ");
+        file.size = readPositiveDouble("Enter File Size: ");
+
+        file.sourcePath = readNonEmptyString("Enter Source Path: ");
+        file.destinationPath = readNonEmptyString("Enter Destination Path: ");
+
+        file.status = "Waiting";
+
+        if (files.addFileLL(file))
+        {
+            File* filePtr = files.searchFileLL(file.id);
+
+            if (filePtr != nullptr && fileIndex.insertBST(file.id, filePtr))
+            {
+                waitingQueue.enqueue(file.id);
+
+                cout << "\nFile Added Successfully.\n";
+                cout << "File added to Upload Queue.\n";
+            }
+            else
+            {
+                files.deleteFileLL(file.id);
+
+                cout << "Failed to add file to BST.\n";
+            }
+        }
+    }
+
+
+    
+    void deleteExistingFile()
+    {
+        int id = readInt("Enter File ID to delete: ");
+
+        File* file = files.searchFileLL(id);
+
+        if (file == nullptr)
+        {
+            cout << "File not found.\n";
+            return;
+        }
+
+        if (fileIndex.removeBST(id))
+        {
+            if (file->status == "Waiting")
+            {
+                waitingQueue.removeIdQueue(id);
+            }
+
+            files.deleteFileLL(id);
+
+            cout << "File deleted successfully.\n";
+        }
+        else
+        {
+            cout << "Failed to delete file from BST.\n";
+        }
+    }
+
+
+    
+    void searchExistingFile()
+    {
+        int id = readInt("Enter File ID to search: ");
+
+        File* file = fileIndex.searchBST(id);
+
+        if (file == nullptr)
+        {
+            return;
+        }
+
+        cout << "\nFile Found:\n";
+
+        cout << "ID: " << file->id << "\n";
+        cout << "Name: " << file->name << "\n";
+        cout << "Type: " << file->type << "\n";
+        cout << "Size: " << file->size << "\n";
+        cout << "Source: " << file->sourcePath << "\n";
+        cout << "Destination: " << file->destinationPath << "\n";
+        cout << "Status: " << file->status << "\n";
+    }
+
+    void searchFileByName()//BOUNS
+    {
+        string name = readNonEmptyString("Enter file name: ");
+        files.searchFilesByNameLL(name);
+    }
+
+    
+    void updateExistingFile()
+    {
+        int id = readInt("Enter File ID to update: ");
+
+        if (files.updateFileLL(id))
+        {
+            cout << "File updated successfully.\n";
+        }
+    }
+
+
+    
+    void processNextUpload()
+    {
+        int id = waitingQueue.getFront();
+
+        if (id == -1)
+        {
+            cout << "No files waiting for transfer.\n";
+            return;
+        }
+
+        File* file = fileIndex.searchBST(id);
+
+        if (file == nullptr)
+        {
+            cout << "File not found.\n";
+            return;
+        }
+
+        if (file->status != "Waiting")
+        {
+            cout << "This file is not waiting for transfer.\n";
+            return;
+        }
+
+        waitingQueue.dequeue();
+
+        file->status = "Completed";
+
+        completedStack.push(file->id, file->name);
+
+        cout << "\nTransfer Completed Successfully!\n";
+        cout << "File: " << file->name << "\n";
+        cout << "ID: " << file->id << "\n";
+    }
+
+    
+    void cancelTransfer()
+    {
+        int id = readInt("Enter File ID to cancel: ");
+
+        File* file = fileIndex.searchBST(id);
+
+        if (file == nullptr)
+        {
+            return;
+        }
+
+        if (file->status != "Waiting")
+        {
+            cout << "Only waiting files can be cancelled.\n";
+            return;
+        }
+
+        if (!waitingQueue.containsQueue(id))
+        {
+            cout << "File was not found in the waiting queue.\n";
+            return;
+        }
+
+        waitingQueue.removeIdQueue(id);
+        file->status = "Cancelled";
+
+        cout << "Transfer cancelled successfully.\n";
+    }
+
+    
+    void displayAllFiles()
+    {
+        files.displayFilesLL();
+    }
+
+
+    
+    void displaySortedFiles()
+    {
+        files.displaySortLL();
+    }
+
+    void displayCancelledFiles()//BOUNS
+    {
+        files.displayCancelledFilesLL();
+    }
+
+    void displayFileStatistics()//BOUNS
+    {
+        files.displayStatusStatisticsLL();
+    }
+
+    void displayFilesSortedByName()//BOUNS
+    {
+        files.sortFilesByNameLL();
+        files.displayFilesLL();
+    }
+
+    
+    void displayWaitingQueue()
+    {
+        waitingQueue.displayQueue();
+
+        cout << "Queue Size: " << waitingQueue.sizeQueue() << "\n";
+    }
+
+
+    
+    void displayCompletedStack()
+    {
+        completedStack.displayStack();
+
+        cout << "Stack Size: " << completedStack.sizeStack() << "\n";
+    }
+
+    
+    void showLastCompleted()
+    {
+        completedStack.peek();
+    }
+
+    
+    void displayBST()
+    {
+        cout << "\nBST Traversals:\n";
+
+        fileIndex.displayInorder();
+        cout << endl;
+        fileIndex.displayPreorder();
+    }
+
+
+    
+    void displayCounts()
+    {
+        cout << "\nTotal Files: "
+            << files.countFilesLL() << "\n";
+
+        cout << "Waiting Files: "
+            << waitingQueue.sizeQueue() << "\n";
+
+        cout << "Completed Transfers: "
+            << completedStack.sizeStack() << "\n";
+    }
+
+};
+
+int main()
+{
+    
+    FileTransferManager manager;
+
+    int choice;
+
+    do
+    {
+        
+        cout << "       FILE TRANSFER MANAGER:        \n";
+
+
+        cout << "1. Add New File\n";
+        cout << "2. Delete File\n";
+        cout << "3. Search File\n";
+        cout << "4. Update File\n";
+        cout << "5. Display All Files\n";
+        cout << "6. Sort Files by ID\n";
+        cout << "7. Process Next Upload\n";
+        cout << "8. Cancel Pending Transfer\n";
+        cout << "9. Display Waiting Queue\n";
+        cout << "10. Display Completed Transfers\n";
+        cout << "11. Display BST Traversals\n";
+        cout << "12. Display System Counts\n";
+        cout << "13. Show Last Completed Transfer\n";
+        cout << "14. Search File by Name\n";
+        cout << "15. Display Cancelled Files\n";
+        cout << "16. File Statistics\n";
+        cout << "17. Sort Files by Name\n";
+        cout << "0. Exit\n";
+
+        cout << "---------------------------------------\n";
+
+        
+        choice = readInt("Enter your choice: ");
+
+        switch (choice)
+        {
+        case 1:
+            manager.addNewFile();
+            break;
+
+        case 2:
+            manager.deleteExistingFile();
+            break;
+
+        case 3:
+            manager.searchExistingFile();
+            break;
+
+        case 4:
+            manager.updateExistingFile();
+            break;
+
+        case 5:
+            manager.displayAllFiles();
+            break;
+
+        case 6:
+            manager.displaySortedFiles();
+            break;
+
+        case 7:
+            manager.processNextUpload();
+            break;
+
+        case 8:
+            manager.cancelTransfer();
+            break;
+
+        case 9:
+            manager.displayWaitingQueue();
+            break;
+
+        case 10:
+            manager.displayCompletedStack();
+            break;
+
+        case 11:
+            manager.displayBST();
+            break;
+
+        case 12:
+            manager.displayCounts();
+            break;
+
+        case 13:
+            manager.showLastCompleted();
+            break;
+
+        case 14:
+            manager.searchFileByName();
+            break;
+
+        case 15:
+            manager.displayCancelledFiles();
+            break;
+
+        case 16:
+            manager.displayFileStatistics();
+            break;
+
+        case 17:
+            manager.displayFilesSortedByName();
+            break;
+
+        case 0:
+            cout << "Thank you for using File Transfer Manager!\n";
+            break;
+
+        default:
+            cout << "Invalid choice. Try again.\n";
+            break;
+        }
+
+    } while (choice != 0);
+
+    return 0;
+}
