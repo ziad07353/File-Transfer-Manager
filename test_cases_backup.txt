@@ -1,0 +1,160 @@
+# =====================================================================
+# FILE TRANSFER MANAGER - TEST CASES BACKUP (report section 15 table)
+# =====================================================================
+# HOW TO USE:
+#  - Lines starting with "#" are notes for you. Do NOT type them.
+#  - Run the program FRESH (no files added yet), then paste one test
+#    at a time (only the lines under each title), in this order.
+#  - Each test depends on the ones before it.
+#  - Do not redirect this whole file into the program (< file), because
+#    the notes would be read as input.
+# =====================================================================
+
+
+# ---------------------------------------------------------------------
+# TEST 1: Add a file with a new positive ID and valid fields
+# Expected: "File Added Successfully" + "File added to Upload Queue"
+# ---------------------------------------------------------------------
+1
+10
+a.txt
+txt
+5
+C:/a
+D:/b
+
+
+# ---------------------------------------------------------------------
+# TEST 2: Add another file using an existing ID
+# Expected: "This ID already exists." then it asks again (11 is accepted)
+# ---------------------------------------------------------------------
+1
+10
+11
+b.txt
+txt
+2
+C:/b
+D:/b
+
+
+# ---------------------------------------------------------------------
+# TEST 3: Enter ID 0 or a negative ID when adding a file
+# Expected: "ID must be positive." twice, then 12 is accepted
+# ---------------------------------------------------------------------
+1
+0
+-4
+12
+c.txt
+txt
+3
+C:/c
+D:/b
+
+
+# ---------------------------------------------------------------------
+# SETUP (not a test): one more file, so the sort tests have unsorted data
+# Queue is now: 10 -> 11 -> 12 -> 5
+# ---------------------------------------------------------------------
+1
+5
+z.txt
+txt
+1
+C:/z
+D:/b
+
+
+# ---------------------------------------------------------------------
+# TEST 4: Search using an existing file ID
+# Expected: details of file 10 (a.txt, Waiting)
+# ---------------------------------------------------------------------
+3
+10
+
+
+# ---------------------------------------------------------------------
+# TEST 5: Search using an ID that does not exist
+# Expected: "File with ID 999 not found in BST."
+# ---------------------------------------------------------------------
+3
+999
+
+
+# ---------------------------------------------------------------------
+# TEST 6: Update the name of an existing file
+# Expected: file 11 becomes beta.txt (the search at the end proves it)
+# ---------------------------------------------------------------------
+4
+11
+1
+beta.txt
+0
+3
+11
+
+
+# ---------------------------------------------------------------------
+# TEST 7: Process the next upload when the Queue has waiting files
+# Expected: file 10 (a.txt, the oldest) becomes Completed
+# ---------------------------------------------------------------------
+7
+
+
+# ---------------------------------------------------------------------
+# TEST 8: Cancel a file whose status is Waiting
+# Expected: "Transfer cancelled successfully."
+#           Queue (option 9) then shows [12] -> [5] -> null
+# ---------------------------------------------------------------------
+8
+11
+9
+
+
+# ---------------------------------------------------------------------
+# TEST 9: Try to cancel a file already marked Completed
+# Expected: "Only waiting files can be cancelled."
+# ---------------------------------------------------------------------
+8
+10
+
+
+# ---------------------------------------------------------------------
+# SETUP (not a test): process one more so the Stack has two entries
+# ---------------------------------------------------------------------
+7
+
+
+# ---------------------------------------------------------------------
+# TEST 10: Display the completed Stack
+# Expected: ID 12 (c.txt) on top, then ID 10 (a.txt). Stack Size: 2
+# ---------------------------------------------------------------------
+10
+
+
+# ---------------------------------------------------------------------
+# TEST 11: Sort files by ID
+# Expected order: 5, 10, 11, 12
+# ---------------------------------------------------------------------
+6
+
+
+# ---------------------------------------------------------------------
+# TEST 12: Sort files by name
+# Expected order: a.txt, beta.txt, c.txt, z.txt
+# ---------------------------------------------------------------------
+17
+
+
+# ---------------------------------------------------------------------
+# TEST 13: Display statistics after creating different statuses
+# Expected: Waiting 1 / Completed 2 / Cancelled 1 / Total 4
+# ---------------------------------------------------------------------
+16
+
+
+# ---------------------------------------------------------------------
+# END
+# ---------------------------------------------------------------------
+0

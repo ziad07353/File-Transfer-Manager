@@ -1,0 +1,154 @@
+# =====================================================================
+# FILE TRANSFER MANAGER - DEMO INPUTS (same order as report section 14)
+# =====================================================================
+# HOW TO USE:
+#  - Lines starting with "#" are notes for you. Do NOT type them.
+#  - Run the program FRESH (no files added yet), then copy and paste
+#    one batch at a time (only the lines under each title).
+#  - Keep the order. Each batch depends on the one before it.
+#  - Do not redirect this whole file into the program (< file), because
+#    the notes would be read as input.
+# =====================================================================
+
+
+# ---------------------------------------------------------------------
+# 14.1 Main Menu
+# ---------------------------------------------------------------------
+# Nothing to type. Just run the program and take the screenshot.
+
+
+# ---------------------------------------------------------------------
+# 14.2 Add files (3 normal files)
+# ---------------------------------------------------------------------
+1
+30
+notes.txt
+txt
+3
+/notes
+/backup
+1
+70
+movie.mp4
+mp4
+100
+/videos
+/media
+1
+20
+logo.png
+png
+0.5
+/img
+/backup
+
+
+# ---------------------------------------------------------------------
+# 14.2 (cont.) Add validation: invalid ID (abc), invalid size (abc)
+# ---------------------------------------------------------------------
+1
+abc
+22
+video.mp4
+mp4
+abc
+40
+\descktop
+/backup
+# NOTE: the path above is typed "\descktop" to match the report
+# screenshots exactly. Change it to \desktop if you want it correct.
+
+
+# ---------------------------------------------------------------------
+# 14.3 Display all files
+# ---------------------------------------------------------------------
+5
+
+
+# ---------------------------------------------------------------------
+# 14.4 Search by ID (one found, one not found)
+# ---------------------------------------------------------------------
+3
+30
+3
+999
+
+
+# ---------------------------------------------------------------------
+# 14.5 Waiting Queue
+# ---------------------------------------------------------------------
+# Expected: [30] -> [70] -> [20] -> [22] -> null   Queue Size: 4
+9
+
+
+# ---------------------------------------------------------------------
+# 14.6 Process next upload (twice)
+# ---------------------------------------------------------------------
+# Expected: notes.txt (30) completes first, then movie.mp4 (70)
+7
+7
+
+
+# ---------------------------------------------------------------------
+# 14.7 Completed Stack, last completed, and Queue after processing
+# ---------------------------------------------------------------------
+# Expected: Stack top = 70, then 30. Queue = [20] -> [22] -> null
+10
+13
+9
+
+
+# ---------------------------------------------------------------------
+# 14.8 Cancel transfers
+# ---------------------------------------------------------------------
+# 70 is Completed        -> "Only waiting files can be cancelled."
+# 50 does not exist      -> "File with ID 50 not found in BST."
+# 22 is Waiting          -> "Transfer cancelled successfully."
+# 15 shows cancelled files
+8
+70
+8
+50
+8
+22
+15
+
+
+# ---------------------------------------------------------------------
+# 14.9 Update, Sort by ID, BST traversals, Sort by name, Search by name
+# ---------------------------------------------------------------------
+# Update file 20: name -> photo.png, size -> 2, then finish
+4
+20
+1
+photo.png
+3
+2
+0
+# Sort by ID
+6
+# BST traversals (inorder + preorder)
+11
+# Sort by name
+17
+# Search by name
+14
+movie.mp4
+
+
+# ---------------------------------------------------------------------
+# 14.10 File Statistics (delete, display, statistics, counts)
+# ---------------------------------------------------------------------
+# Delete file 20, then check the rest
+# Expected stats: Waiting 0 / Completed 2 / Cancelled 1 / Total 3
+2
+20
+5
+16
+12
+
+
+# ---------------------------------------------------------------------
+# 14.11 End
+# ---------------------------------------------------------------------
+0
